@@ -30,7 +30,7 @@ Claude Code, with the plugin (adds the server, a session-start unread check, and
 ```bash
 export AGENT_RELAY_URL=https://relay.example.com:8443
 export AGENT_RELAY_TOKEN=rl_...
-claude plugin marketplace add <this repo>
+claude plugin marketplace add Nico-Alarcon/agent-relay
 claude plugin install agent-relay@agent-relay
 ```
 
