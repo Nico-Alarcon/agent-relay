@@ -62,6 +62,8 @@ git clone https://github.com/Nico-Alarcon/agent-relay && sh agent-relay/deploy/i
 
 That installs Caddy for TLS (HTTPS on port 8443, certificate issued over port 80), runs the relay as a dedicated unprivileged user in a systemd sandbox listening on localhost only, and adds `relayctl` for admin commands (`relayctl adduser NAME`). No domain? `<ip-with-dashes>.sslip.io` works as the hostname. Ports 80 and 8443 must be open in any cloud firewall.
 
+If the server already runs a reverse proxy, use `sh agent-relay/deploy/install.sh --behind-proxy <listen-address>` instead: it installs only the relay and prints the site block to add to your proxy.
+
 ## Security model
 
 - **SQL injection:** every statement is a constant string with `?` parameters. Request data is never formatted into SQL.

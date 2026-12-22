@@ -3,7 +3,8 @@ Description=agent-relay mailbox MCP server
 After=network.target
 
 [Service]
-ExecStart=/usr/bin/python3 /opt/agent-relay/relay.py --db /var/lib/agent-relay/relay.db serve --host 127.0.0.1 --port 8765 --trust-proxy
+Environment=RELAY_HOST=127.0.0.1
+ExecStart=/usr/bin/python3 /opt/agent-relay/relay.py --db /var/lib/agent-relay/relay.db serve --host ${RELAY_HOST} --port 8765 --trust-proxy
 User=agent-relay
 Group=agent-relay
 StateDirectory=agent-relay

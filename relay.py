@@ -445,15 +445,17 @@ class Handler(BaseHTTPRequestHandler):
     def user(self):
         relay = self.server.relay
         ip = self.ip
-        if relay.limiter.count(("fail", ip), 60) >= AUTH_FAILS_PER_MIN:
-            self.refuse(429, "too many failed sign-ins", [("Retry-After", "60")])
-            return None
         auth = self.headers.get("Authorization", "")
         token = auth[7:].strip() if auth[:7].lower() == "bearer " else ""
         me = relay.authenticate(token) if 20 <= len(token) <= 200 else None
         if me is None:
-            relay.limiter.record(("fail", ip), 60)
-            self.refuse(401, "unauthorized", [("WWW-Authenticate", "Bearer")])
+            # Behind a proxy every client can share one address, so a flood of bad
+            # tokens must never lock out a good one: only failures are throttled.
+            if relay.limiter.count(("fail", ip), 60) >= AUTH_FAILS_PER_MIN:
+                self.refuse(429, "too many failed sign-ins", [("Retry-After", "60")])
+            else:
+                relay.limiter.record(("fail", ip), 60)
+                self.refuse(401, "unauthorized", [("WWW-Authenticate", "Bearer")])
             return None
         if not relay.limiter.allow(("req", me["id"]), REQUESTS_PER_MIN, 60):
             self.refuse(429, "slow down", [("Retry-After", "30")])

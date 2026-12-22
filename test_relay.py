@@ -129,6 +129,8 @@ class Security(Base):
         codes = [self.http("GET", "/unread", token="rl_wrong_wrong_wrong_wrong_%02d" % i)[0]
                  for i in range(relay.AUTH_FAILS_PER_MIN + 2)]
         self.assertEqual(codes[-1], 429)
+        # clients may share one address behind a proxy: a good token still works
+        self.assertEqual(self.http("GET", "/unread", token=self.tokens["nico"])[0], 200)
 
     def test_disabled_user(self):
         db = relay.connect(self.db)
