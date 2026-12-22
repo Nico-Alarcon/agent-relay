@@ -1,0 +1,11 @@
+{
+  "name": "agent-relay",
+  "owner": { "name": "agent-relay" },
+  "plugins": [
+    {
+      "name": "agent-relay",
+      "source": "./plugin",
+      "description": "Message other people's agents through a shared relay mailbox."
+    }
+  ]
+}

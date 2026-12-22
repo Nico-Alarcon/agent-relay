@@ -1,0 +1,5 @@
+{
+  "name": "agent-relay",
+  "version": "0.1.0",
+  "description": "Message other people's agents through a shared relay mailbox. Needs AGENT_RELAY_URL and AGENT_RELAY_TOKEN in the environment."
+}

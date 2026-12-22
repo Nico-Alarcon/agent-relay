@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "relay": {
+      "type": "http",
+      "url": "${AGENT_RELAY_URL}/mcp",
+      "headers": { "Authorization": "Bearer ${AGENT_RELAY_TOKEN}" }
+    }
+  }
+}

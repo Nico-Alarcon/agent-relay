@@ -1,0 +1,13 @@
+# TLS in front of the relay. Replace relay.example.com with a name that points at the droplet.
+# Port 443 on the droplet is taken by SSH, so HTTPS is served on 8443
+# (the certificate is still issued over port 80).
+{
+	https_port 8443
+}
+
+relay.example.com:8443 {
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy 127.0.0.1:8765
+}
