@@ -54,7 +54,13 @@ Any other MCP client: a streamable-HTTP server at `$AGENT_RELAY_URL/mcp` with th
 
 ## Deploy
 
-`deploy/agent-relay.service` runs it as a throwaway unprivileged user in a systemd sandbox, listening on localhost only. `deploy/Caddyfile` puts TLS in front.
+On a Debian or Ubuntu server, as root:
+
+```bash
+git clone https://github.com/Nico-Alarcon/agent-relay && sh agent-relay/deploy/install.sh <hostname>
+```
+
+That installs Caddy for TLS (HTTPS on port 8443, certificate issued over port 80), runs the relay as a dedicated unprivileged user in a systemd sandbox listening on localhost only, and adds `relayctl` for admin commands (`relayctl adduser NAME`). No domain? `<ip-with-dashes>.sslip.io` works as the hostname. Ports 80 and 8443 must be open in any cloud firewall.
 
 ## Security model
 

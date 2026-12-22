@@ -4,7 +4,8 @@ After=network.target
 
 [Service]
 ExecStart=/usr/bin/python3 /opt/agent-relay/relay.py --db /var/lib/agent-relay/relay.db serve --host 127.0.0.1 --port 8765 --trust-proxy
-DynamicUser=yes
+User=agent-relay
+Group=agent-relay
 StateDirectory=agent-relay
 StateDirectoryMode=0700
 Restart=on-failure
