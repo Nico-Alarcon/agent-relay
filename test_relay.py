@@ -132,6 +132,30 @@ class Security(Base):
         # clients may share one address behind a proxy: a good token still works
         self.assertEqual(self.http("GET", "/unread", token=self.tokens["nico"])[0], 200)
 
+    def test_personal_link(self):
+        t = self.tokens["cole"]
+        ping = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": "whoami", "arguments": {}}}
+        s_, data = self.http("POST", "/mcp/" + t, ping)  # no Authorization header
+        self.assertEqual(s_, 200)
+        self.assertIn('\\"you\\": \\"cole\\"', data.decode())
+        s_, page = self.http("GET", "/mcp/" + t, headers={"Accept": "text/html"})
+        self.assertEqual(s_, 200)
+        self.assertIn("personal link for cole", page.decode())
+        self.assertIn("codex mcp add relay --url https://127.0.0.1:%d/mcp/%s" % (self.port, t), page.decode())
+        # a hostile Host header never reaches the page
+        s_, page = self.http("GET", "/mcp/" + t, headers={"Host": "evil.example/<script>"})
+        self.assertNotIn("evil", page.decode())
+        # MCP clients probing for a stream still get 405, not the page
+        self.assertEqual(self.http("GET", "/mcp/" + t, headers={"Accept": "text/event-stream"})[0], 405)
+        # wrong or malformed link keys get nothing
+        self.assertEqual(self.http("POST", "/mcp/rl_wrong_wrong_wrong_wrong_wrong", ping)[0], 401)
+        self.assertEqual(self.http("GET", "/mcp/rl_wrong_wrong_wrong_wrong_wrong")[0], 401)
+        self.assertEqual(self.http("POST", "/mcp/" + t + "/extra", ping)[0], 404)
+        self.assertEqual(self.http("POST", "/mcp/'%20OR%201=1--", ping)[0], 404)
+        # the audit log never contains the key
+        self.tables_intact()
+
     def test_disabled_user(self):
         db = relay.connect(self.db)
         db.execute("UPDATE users SET disabled = 1 WHERE name = 'eve'")

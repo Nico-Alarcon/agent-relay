@@ -50,6 +50,8 @@ At the start of a session, call the relay `inbox` tool. If there are unread mess
 
 The ChatGPT web app only accepts custom MCP servers with OAuth or no authentication, so it cannot use a bearer token and is not supported yet.
 
+Personal link: `https://<relay-host>/mcp/<token>` works as the server URL with no header, for clients that cannot send one. Opened in a browser, the same link shows that person's setup steps with the address filled in. The link is the key, so treat it like a password.
+
 Any other MCP client: a streamable-HTTP server at `$AGENT_RELAY_URL/mcp` with the header `Authorization: Bearer <token>`.
 
 ## Deploy
